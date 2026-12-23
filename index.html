@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Hello World</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #1c173a;
+      background: #f5f5ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      background-image: radial-gradient(#c7c1ee 1px, transparent 1px),
+        radial-gradient(ellipse at center, #eae5ff, transparent 75%);
+      background-size: 20px 20px, 100% 100%;
+    }
+
+    main {
+      width: min(100%, 460px);
+      padding: clamp(24px, 7vw, 44px);
+      border: 1px solid #e7e1fb;
+      border-radius: 32px;
+      background: #fff;
+      box-shadow: 0 20px 55px #3122771a, 0 3px 10px #31227708;
+      text-align: center;
+    }
+
+    .app-icon {
+      display: block;
+      width: 64px;
+      height: 64px;
+      margin-inline: auto;
+      border-radius: 18px;
+      box-shadow: 0 6px 16px #4838d23d;
+    }
+
+    h1 {
+      margin: 18px 0 28px;
+      font-size: clamp(2rem, 8.5vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.055em;
+    }
+
+    .counter {
+      display: grid;
+      gap: 6px;
+      padding: 23px 12px;
+      border: 1px solid #ece7fc;
+      border-radius: 21px;
+      background: #f7f5ff;
+    }
+
+    .counter-label {
+      color: #625782;
+      font-size: 0.875rem;
+      font-weight: 650;
+      letter-spacing: 0.07em;
+    }
+
+    #click-count {
+      color: #4838d2;
+      font-size: clamp(3rem, 15vw, 4.5rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 56px;
+      margin-top: 16px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 16px;
+      color: #fff;
+      background: #4838d2;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .plus {
+      font-size: 1.5em;
+      line-height: 1;
+    }
+
+    @media (hover: hover) {
+      button:hover {
+        background: #3e2cbd;
+      }
+    }
+
+    button:active {
+      background: #3323a5;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #6655e4;
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="app-icon" src="./icons/icon-192.png" width="64" height="64" alt="">
+    <h1>Hello World</h1>
+    <div class="counter" role="status" aria-atomic="true">
+      <span class="counter-label">クリック回数</span>
+      <span id="click-count">0</span>
+    </div>
+    <button id="count-button" type="button"><span class="plus" aria-hidden="true">+</span>カウントする</button>
+  </main>
+  <script>
+    const clickCount = document.querySelector('#click-count');
+    let count = 0;
+
+    document.querySelector('#count-button').addEventListener('click', () => {
+      count += 1;
+      clickCount.textContent = String(count);
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch((error) => {
+        console.error('Service Workerの登録に失敗しました。', error);
+      });
+    }
+  </script>
+</body>
+</html>
