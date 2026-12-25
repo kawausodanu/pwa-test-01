@@ -4,12 +4,16 @@ const todayButton = byId('record-today');
 const dateButton = byId('edit-visit');
 const fileInput = byId('barcode-file');
 const barcodeDialog = byId('barcode-dialog');
+const annualFeeInput = byId('annual-fee');
+const appPath = new URL('.', location.href).pathname;
+const annualFeeKey = `gym-log:${appPath}:annual-fee`;
 
 const monthFormat = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long' });
 const dayFormat = new Intl.DateTimeFormat('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
 const fullDateFormat = new Intl.DateTimeFormat('ja-JP', {
   year: 'numeric', month: 'long', day: 'numeric', weekday: 'short',
 });
+const amountFormat = new Intl.NumberFormat('ja-JP');
 
 let today = new Date();
 let month = startOfMonth(today);
@@ -19,6 +23,7 @@ let barcodeUrl = null;
 let ready = false;
 let savingVisit = false;
 let savingCard = false;
+let annualFee = null;
 
 function startOfMonth(date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -37,8 +42,7 @@ function dateFromKey(key) {
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const scope = new URL('.', location.href).pathname;
-    const request = indexedDB.open(`gym-log:${scope}`, 1);
+    const request = indexedDB.open(`gym-log:${appPath}`, 1);
     request.onupgradeneeded = () => {
       request.result.createObjectStore('visits');
       request.result.createObjectStore('card');
@@ -66,6 +70,65 @@ function showMessage(id, text = '', isError = false) {
   element.classList.toggle('is-error', isError);
   element.hidden = !text;
 }
+
+function readAnnualFee() {
+  try {
+    const value = localStorage.getItem(annualFeeKey);
+    const amount = value === null ? null : Number(value);
+    const previousValue = annualFee === null ? '' : String(annualFee);
+    annualFee = Number.isSafeInteger(amount) && amount >= 0 ? amount : null;
+    if (annualFeeInput.value === previousValue) annualFeeInput.value = annualFee ?? '';
+  } catch {
+    showMessage('fee-message', '保存した年間費を読み込めませんでした。', true);
+  }
+}
+
+function renderVisitCost(total, addedVisit) {
+  const cost = annualFee === null || total === 0 ? null : Math.round(annualFee / total);
+  let note = '';
+  if (annualFee === null) {
+    note = '年間費を保存すると表示されます';
+  } else if (cost === null) {
+    note = '来館の記録後に表示されます';
+  } else if (addedVisit && total > 1) {
+    const decrease = Math.round(annualFee / (total - 1)) - cost;
+    if (decrease > 0) note = `記録前より ${amountFormat.format(decrease)}円減`;
+  }
+
+  byId('visit-cost-label').textContent = `${monthFormat.format(month)}の1日あたり`;
+  byId('visit-cost').textContent = cost === null ? '—' : `${amountFormat.format(cost)}円`;
+  const costNote = byId('visit-cost-note');
+  costNote.textContent = note;
+  costNote.hidden = !note;
+}
+
+byId('annual-fee-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const amount = annualFeeInput.value === '' ? null : annualFeeInput.valueAsNumber;
+  if (amount !== null && (!Number.isSafeInteger(amount) || amount < 0)) {
+    showMessage('fee-message', '年間費を0円以上の整数で入力してください。', true);
+    return;
+  }
+
+  try {
+    if (amount === null) localStorage.removeItem(annualFeeKey);
+    else localStorage.setItem(annualFeeKey, String(amount));
+  } catch {
+    showMessage('fee-message', '年間費を保存できませんでした。', true);
+    return;
+  }
+
+  annualFee = amount;
+  annualFeeInput.value = amount ?? '';
+  showMessage('fee-message', amount === null ? '年間費の設定を解除しました' : '年間費を保存しました');
+  renderCalendar();
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.storageArea !== localStorage || (event.key !== annualFeeKey && event.key !== null)) return;
+  readAnnualFee();
+  renderCalendar();
+});
 
 function updateDate() {
   const now = new Date();
@@ -97,7 +160,7 @@ function renderVisitButtons() {
   }
 }
 
-function renderCalendar() {
+function renderCalendar(addedDay = null) {
   const fragment = document.createDocumentFragment();
   const year = month.getFullYear();
   const monthNumber = month.getMonth();
@@ -133,6 +196,7 @@ function renderCalendar() {
   byId('next-month').disabled = month >= startOfMonth(today);
   dayGrid.replaceChildren(fragment);
   renderVisitButtons();
+  renderVisitCost(total, addedDay !== null && addedDay.slice(0, 7) === dateKey(month).slice(0, 7));
 }
 
 function moveMonth(offset) {
@@ -164,18 +228,23 @@ async function saveVisit(key, visited, messageId) {
   savingVisit = true;
   showMessage(messageId);
   renderVisitButtons();
+  let addedDay = null;
   try {
     await useStore('visits', 'readwrite', (store) => (
       visited ? store.put(true, key) : store.delete(key)
     ));
-    if (visited) visits.add(key);
-    else visits.delete(key);
+    if (visited) {
+      if (!visits.has(key)) addedDay = key;
+      visits.add(key);
+    } else {
+      visits.delete(key);
+    }
     showMessage(messageId, visited ? '来館を記録しました' : '来館記録を取り消しました');
   } catch {
     showMessage(messageId, '来館記録を保存できませんでした。', true);
   } finally {
     savingVisit = false;
-    renderCalendar();
+    renderCalendar(addedDay);
   }
 }
 
@@ -270,6 +339,7 @@ byId('remove-card').addEventListener('click', async () => {
 });
 
 async function initialize() {
+  readAnnualFee();
   updateDate();
   renderCalendar();
 

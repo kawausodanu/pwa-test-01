@@ -50,6 +50,22 @@
         <button id="record-today" class="button primary" type="button" disabled>今日の来館を記録</button>
         <p id="visit-message" class="message" role="status" hidden></p>
       </div>
+
+      <div class="visit-cost" role="status" aria-atomic="true">
+        <div class="cost-line">
+          <span id="visit-cost-label">1日あたり</span>
+          <strong id="visit-cost">—</strong>
+        </div>
+        <p id="visit-cost-note" hidden></p>
+      </div>
+      <form id="annual-fee-form" class="annual-fee-form">
+        <label for="annual-fee">年間費（円）</label>
+        <div class="annual-fee-row">
+          <input id="annual-fee" type="number" inputmode="numeric" min="0" step="1" placeholder="60000">
+          <button class="button secondary" type="submit">保存</button>
+        </div>
+        <p id="fee-message" class="message" role="status" hidden></p>
+      </form>
     </section>
 
     <section class="panel" aria-labelledby="calendar-title">

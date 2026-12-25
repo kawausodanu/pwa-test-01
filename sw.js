@@ -1,7 +1,7 @@
 const START_URL = self.registration.scope;
 // Keep the prefix so activation can remove the previous Hello World cache.
 const CACHE_PREFIX = `hello-world:${START_URL}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const ASSET_URLS = [
   './',
   './styles.css',
