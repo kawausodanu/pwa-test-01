@@ -1,11 +1,21 @@
 # pwa-test-01
 
-「Hello World」を表示し、ボタンを押すたびにクリック回数を1増やす静的なPWAです。ページを読み直すと回数は0に戻ります。実行時に必要なのはブラウザーだけです。
+ジムの会員カードを表示し、通った日を月ごとに記録できるPWA「ジムログ」です。HTML・CSS・JavaScriptで動作します。
+
+[公開アプリ](https://kawausodanu.github.io/pwa-test-01/)
+
+## 使い方
+
+1. **会員カード → 画像を選ぶ** から、会員カードのバーコードを撮影した写真やスクリーンショットを登録します。バーコードの両側の余白まで入るように切り抜いておくと、画面上で大きく表示できます。登録した画像をタップすると拡大できます。
+2. ジムの受付でバーコードをスキャンした後、**今日の来館を記録** を押します。来館は1日1件として、端末の現地日付で集計します。
+3. **来館カレンダー** の矢印で月を切り替えます。色の付いた日が記録済みです。日付をタップすると、過去の来館の追加や取り消しができます。
+
+バーコード画像と来館履歴はアプリの端末内ストレージ（IndexedDB）に保存されます。データの同期はなく、ブラウザーのサイトデータを消すと記録も消えます。最初にインターネットに接続してアプリを開き、準備が済めばオフラインでも利用できます。
 
 ## Windowsで動かす
 
-1. `index.html` のあるフォルダーをWindowsのPowerShellで開きます。
-2. Python 3が入っていれば、次のコマンドでローカル確認用の静的サーバーを起動できます。
+1. `index.html` のあるフォルダーをPowerShellで開きます。
+2. Python 3が入っていれば、ローカル確認用の静的サーバーを起動できます。
 
    ```powershell
    py -m http.server 8000 --bind 127.0.0.1
@@ -13,38 +23,27 @@
 
 3. EdgeまたはChromeで [http://localhost:8000/](http://localhost:8000/) を開きます。開発者ツールのデバイス表示でiPhone相当の画面幅を確認できます。
 
-Service Workerの確認には `localhost` またはHTTPSを使ってください。`index.html` を直接開く場合は画面とカウンターを確認できます。
+Service Workerを使うには `localhost` またはHTTPSで開きます。
 
 ## GitHub Pagesで公開する
 
-1. GitHubで空の公開リポジトリを作ります。Git for Windowsを使い、`index.html` のあるフォルダーで以下を実行します。`GITHUB_USERNAME` と `REPOSITORY` は実際の名前に置き換えてください。
-
-   ```powershell
-   git init -b main
-   git add index.html manifest.json sw.js icons README.md
-   git commit -m "Add Hello World PWA"
-   git remote add origin https://github.com/GITHUB_USERNAME/REPOSITORY.git
-   git push -u origin main
-   ```
-
+1. Git for Windowsを使って、アプリのファイル一式をGitHubリポジトリの `main` ブランチのルートへプッシュします。
 2. リポジトリの **Settings → Pages** を開きます。**Build and deployment** の **Source** で **Deploy from a branch** を選び、ブランチとフォルダーに **main** と **/ (root)** を指定して **Save** を押します。
-3. デプロイが完了したら、同じ画面の **Visit site** からHTTPSの公開URLを開きます。通常は `https://GITHUB_USERNAME.github.io/REPOSITORY/` です。
+3. デプロイが完了したら、同じ画面の **Visit site** からHTTPSの公開URLを開きます。
+
+このリポジトリでは設定済みのため、`main` へのプッシュ後に公開サイトが更新されます。アプリを更新するときは、`sw.js` の `CACHE_NAME` のバージョン番号も上げてください。
 
 ## iPhoneのホーム画面に追加する
 
 1. SafariでGitHub PagesのHTTPSの公開URLを開きます。
 2. 共有メニューから **ホーム画面に追加** を選びます。**Webアプリとして開く** が表示される場合はオンにして **追加** を押します。
-3. ホーム画面の **Hello World** アイコンをタップし、画面の表示とカウンターを確認します。
-
-オンラインで初めてページを開くと、Service Workerがファイルをキャッシュします。キャッシュが完了すれば、オフラインでもホーム画面から起動できます。
+3. ホーム画面のアイコンからアプリを開き、バーコード画像を登録します。
 
 ## ファイル構成
 
 | ファイル | 役割 |
 | --- | --- |
-| `index.html` | 画面、スタイル、カウンター処理 |
-| `manifest.json` | ホーム画面に表示するアプリ名、起動方法、アイコン |
-| `sw.js` | オフラインで起動するためのキャッシュ |
-| `icons/` | iPhone用の180pxと、manifest用の192px・512pxのPNG |
-
-キャッシュ対象のファイルを更新して公開するときは、`sw.js` の `CACHE_NAME` のバージョン番号も上げてください。
+| `index.html`、`styles.css` | 画面とレイアウト |
+| `app.js` | 会員カード、来館記録、カレンダー、端末内保存 |
+| `manifest.json`、`icons/` | ホーム画面への追加時のアプリ名とアイコン |
+| `sw.js` | アプリのオフライン配信 |

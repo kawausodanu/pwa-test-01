@@ -1,16 +1,23 @@
-const CACHE_PREFIX = `hello-world:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
 const START_URL = self.registration.scope;
-const ASSETS = [
-  START_URL,
+// Keep the prefix so activation can remove the previous Hello World cache.
+const CACHE_PREFIX = `hello-world:${START_URL}:`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const ASSET_URLS = [
+  './',
+  './styles.css',
+  './app.js',
   './manifest.json',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-];
+].map((path) => new URL(path, START_URL).href);
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(ASSET_URLS.map((url) => new Request(url, { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -25,17 +32,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(START_URL)) return;
+  const navigation = request.mode === 'navigate';
+  if (!navigation && !ASSET_URLS.includes(request.url)) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(async () => {
-      const cache = await caches.open(CACHE_NAME);
-      return (await cache.match(START_URL)) || Response.error();
-    }));
-    return;
-  }
-
-  event.respondWith((async () => {
+  event.respondWith(fetch(request).catch(async () => {
     const cache = await caches.open(CACHE_NAME);
-    return (await cache.match(request)) || fetch(request);
-  })());
+    const fallbackUrl = navigation ? START_URL : request.url;
+    return (await cache.match(fallbackUrl)) || Response.error();
+  }));
 });
