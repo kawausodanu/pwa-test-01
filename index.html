@@ -46,17 +46,33 @@
       <p id="card-message" class="message" role="status" hidden></p>
 
       <div class="check-in">
-        <p id="check-in-help">受付でスキャンしたら来館を記録</p>
-        <button id="record-today" class="button primary" type="button" disabled>今日の来館を記録</button>
+        <p id="check-in-help">受付でスキャンしたら、今日の来館を記録</p>
+        <div id="today-choices" class="visit-choices" role="group" aria-label="今日の来館を記録">
+          <button class="button primary workout" type="button" data-visit-type="workout" disabled>運動もした</button>
+          <button class="button primary sauna" type="button" data-visit-type="sauna" disabled>サウナのみ</button>
+        </div>
+        <p id="today-record" class="message" role="status" hidden></p>
         <p id="visit-message" class="message" role="status" hidden></p>
       </div>
 
       <div class="visit-cost" role="status" aria-atomic="true">
-        <div class="cost-line">
-          <span id="visit-cost-label">1日あたり</span>
-          <strong id="visit-cost">—</strong>
+        <div class="cost-row">
+          <div class="cost-line">
+            <span id="visit-cost-label">今月の1日あたり</span>
+            <strong id="visit-cost">—</strong>
+          </div>
+          <p id="visit-cost-note" class="cost-note" hidden></p>
         </div>
-        <p id="visit-cost-note" hidden></p>
+        <div class="cost-row">
+          <div class="cost-line">
+            <div>
+              <span id="year-cost-label">今年の1日あたり</span>
+              <small id="year-cost-period" class="cost-period"></small>
+            </div>
+            <strong id="year-cost">—</strong>
+          </div>
+          <p id="year-cost-note" class="cost-note" hidden></p>
+        </div>
       </div>
       <form id="monthly-fee-form" class="monthly-fee-form">
         <label for="monthly-fee">月会費（円）</label>
@@ -83,11 +99,19 @@
         <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
       </div>
       <div id="calendar-days" class="calendar-days" aria-labelledby="month-title"></div>
-      <p class="calendar-key"><i aria-hidden="true"></i> 来館を記録した日</p>
+      <ul class="calendar-key" aria-label="来館記録の種類">
+        <li class="workout"><i aria-hidden="true"></i> 運動もした</li>
+        <li class="sauna"><i aria-hidden="true"></i> サウナのみ</li>
+        <li id="unclassified-key" class="unclassified" hidden><i aria-hidden="true"></i> 種類未設定</li>
+      </ul>
 
       <div id="day-detail" class="day-detail" hidden>
         <p id="selected-date"></p>
-        <button id="edit-visit" class="button secondary" type="button">来館を記録</button>
+        <div id="date-choices" class="visit-choices" role="group" aria-label="選択した日の来館の種類">
+          <button class="button secondary workout" type="button" data-visit-type="workout" aria-pressed="false">運動もした</button>
+          <button class="button secondary sauna" type="button" data-visit-type="sauna" aria-pressed="false">サウナのみ</button>
+        </div>
+        <button id="remove-visit" class="text-button muted" type="button" hidden>来館記録を取り消す</button>
       </div>
       <p id="edit-message" class="message" role="status" hidden></p>
     </section>

@@ -181,12 +181,40 @@ h2 {
   font-size: 0.8125rem;
 }
 
+.visit-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.workout {
+  --visit-color: var(--green);
+}
+
+.sauna {
+  --visit-color: #894721;
+  --marker-radius: 1px;
+}
+
+.unclassified {
+  --visit-color: #58665e;
+  --marker-width: 8px;
+  --marker-height: 2px;
+  --marker-radius: 1px;
+}
+
 .visit-cost {
   margin-top: 12px;
   padding: 9px 13px;
   border: 1px solid var(--line);
   border-radius: 11px;
   background: #f4f8f4;
+}
+
+.cost-row + .cost-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
 }
 
 .cost-line {
@@ -198,17 +226,25 @@ h2 {
   font-size: 0.875rem;
 }
 
-#visit-cost {
+.cost-line strong {
   color: var(--green);
   font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-#visit-cost-note {
+.cost-note,
+.cost-period {
   color: var(--muted);
   font-size: 0.8125rem;
+}
+
+.cost-note {
   text-align: end;
+}
+
+.cost-period {
+  display: block;
 }
 
 .monthly-fee-form {
@@ -257,7 +293,7 @@ h2 {
 .primary {
   min-height: 52px;
   color: #fff;
-  background: var(--green);
+  background: var(--visit-color, var(--green));
   font-size: 1rem;
 }
 
@@ -274,6 +310,13 @@ h2 {
 
 .secondary:disabled {
   opacity: 0.6;
+}
+
+.visit-choices .secondary[aria-pressed="true"] {
+  border-color: var(--visit-color);
+  color: #fff;
+  background: var(--visit-color);
+  opacity: 1;
 }
 
 .button:active:not(:disabled),
@@ -393,17 +436,21 @@ h3 {
 
 .day.visited {
   color: #fff;
-  background: var(--green);
+  background: var(--visit-color, var(--green));
   font-weight: 750;
+}
+
+.day.visited[aria-current="date"] {
+  box-shadow: inset 0 0 0 2px #fff9;
 }
 
 .day.visited::after {
   content: "";
   display: block;
-  width: 4px;
-  height: 4px;
+  width: var(--marker-width, 5px);
+  height: var(--marker-height, 5px);
   margin-inline: auto;
-  border-radius: 50%;
+  border-radius: var(--marker-radius, 50%);
   background: currentColor;
 }
 
@@ -413,7 +460,7 @@ h3 {
 }
 
 .day.visited[aria-pressed="true"] {
-  outline-color: #a4dab7;
+  outline-color: #fff;
 }
 
 .day:focus-visible {
@@ -423,28 +470,37 @@ h3 {
 
 .calendar-key {
   display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin: 11px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-key li {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 11px;
+  gap: 6px;
 }
 
 .calendar-key i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--green);
+  width: var(--marker-width, 8px);
+  height: var(--marker-height, 8px);
+  border-radius: var(--marker-radius, 50%);
+  background: var(--visit-color);
 }
 
 .day-detail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
   gap: 8px;
   margin-top: 13px;
   padding-top: 13px;
   border-top: 1px solid var(--line);
   font-size: 0.875rem;
+}
+
+#remove-visit {
+  justify-self: end;
 }
 
 dialog {
